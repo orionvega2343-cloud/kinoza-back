@@ -8,6 +8,9 @@ import (
 	"kinoza-back/internal/auth/handler"
 	"kinoza-back/internal/auth/repository"
 	"kinoza-back/internal/auth/service"
+	friendsHandler "kinoza-back/internal/friends/handler"
+	friendsRepository "kinoza-back/internal/friends/repository"
+	friendsService "kinoza-back/internal/friends/service"
 	historyHandler "kinoza-back/internal/history/handler"
 	historyRepository "kinoza-back/internal/history/repository"
 	historyService "kinoza-back/internal/history/service"
@@ -64,6 +67,17 @@ func main() {
 	historySvc := historyService.NewWatchProgressService(historyRepo)
 	historyH := historyHandler.NewWatchProgressHandler(historySvc)
 
+	blockRepo := friendsRepository.NewBlockRepository(db)
+	blockSvc := friendsService.NewBlockService(blockRepo)
+	blockH := friendsHandler.NewBlockHandler(blockSvc)
+
+	friendReqRepo := friendsRepository.NewFriendRequestRepository(db)
+	friendShipRepo := friendsRepository.NewFriendshipRepository(db)
+	friendReqSvc := friendsService.NewFriendsService(friendReqRepo, friendShipRepo, tx)
+	friendReqH := friendsHandler.NewFriendRequestHandler(friendReqSvc)
+	friendShipSvc := friendsService.NewFriendshipService(friendShipRepo)
+	friendShipH := friendsHandler.NewFriendshipHandler(friendShipSvc)
+
 	r := gin.New()
 	r.Use(
 		middlewares.Recovery(),
@@ -96,6 +110,22 @@ func main() {
 	history.Use(middlewares.Auth())
 	history.PUT("/:titleId/progress", historyH.Save)
 	history.GET("/continue-watching", historyH.ListInProgress)
+
+	blocks := r.Group("/blocks")
+	blocks.Use(middlewares.Auth())
+	blocks.POST("", blockH.Create)
+	blocks.DELETE("", blockH.Unblock)
+	blocks.GET("", blockH.List)
+
+	friends := r.Group("/friends")
+	friends.Use(middlewares.Auth())
+	friends.POST("/requests", friendReqH.Send)
+	friends.POST("/requests/:id/accept", friendReqH.Accept)
+	friends.POST("/requests/:id/decline", friendReqH.Decline)
+	friends.GET("/requests/incoming", friendReqH.ListIncoming)
+	friends.GET("/requests/outgoing", friendReqH.ListOutgoing)
+	friends.GET("", friendShipH.List)
+	friends.DELETE("/:friendId", friendShipH.Delete)
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	if err := r.Run(addr); err != nil {
