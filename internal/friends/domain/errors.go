@@ -11,4 +11,8 @@ var (
 	ErrInvalidTransition    = errors.New("friend request is not pending")
 	ErrFriendshipNotFound   = errors.New("friendship not found")
 	ErrUserNotFound         = errors.New("user not found")
+	ErrBlockSelf            = errors.New("cannot block yourself")
+	ErrBlockAlreadyExists   = errors.New("block already exists")
+	ErrBlockNotFound        = errors.New("block not found")
+	ErrDB                   = errors.New("database error")
 )

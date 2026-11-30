@@ -24,7 +24,6 @@ func toFriendRequestListResponse(requests []domain.FriendRequest) []dto.FriendRe
 	return res
 }
 
-// toFriendListResponse — userID нужен, чтобы из пары (a, b) отдать id именно друга.
 func toFriendListResponse(friendships []domain.Friendship, userID string) []dto.FriendResponse {
 	res := make([]dto.FriendResponse, 0, len(friendships))
 
@@ -34,6 +33,23 @@ func toFriendListResponse(friendships []domain.Friendship, userID string) []dto.
 			FriendID:  f.FriendOf(userID),
 			CreatedAt: f.CreatedAt,
 		})
+	}
+	return res
+}
+
+func toBlockResponse(b *domain.Block, userID string) dto.BlockResponse {
+	return dto.BlockResponse{
+		ID:            b.ID,
+		BlockedUserID: b.BlockedOf(userID),
+		CreatedAt:     b.CreatedAt,
+	}
+}
+
+func toBlockListResponse(blocks []domain.Block, userID string) []dto.BlockResponse {
+	res := make([]dto.BlockResponse, 0, len(blocks))
+
+	for _, b := range blocks {
+		res = append(res, toBlockResponse(&b, userID))
 	}
 	return res
 }

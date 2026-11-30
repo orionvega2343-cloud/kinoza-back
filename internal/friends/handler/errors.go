@@ -26,6 +26,12 @@ func mapServiceError(err error) (int, response.Error) {
 		return http.StatusConflict, response.Error{Message: err.Error(), Code: "ALREADY_FRIENDS"}
 	case errors.Is(err, domain.ErrInvalidTransition):
 		return http.StatusConflict, response.Error{Message: err.Error(), Code: "INVALID_TRANSITION"}
+	case errors.Is(err, domain.ErrBlockSelf):
+		return http.StatusBadRequest, response.Error{Message: err.Error(), Code: "BLOCK_SELF"}
+	case errors.Is(err, domain.ErrBlockAlreadyExists):
+		return http.StatusConflict, response.Error{Message: err.Error(), Code: "BLOCK_ALREADY_EXISTS"}
+	case errors.Is(err, domain.ErrBlockNotFound):
+		return http.StatusNotFound, response.Error{Message: err.Error(), Code: "BLOCK_NOT_FOUND"}
 	default:
 		return http.StatusInternalServerError, response.Error{Message: "internal server error", Code: "INTERNAL_ERROR"}
 	}
